@@ -18,6 +18,6 @@ Veylit is open source and self-signed rather than registered with Apple's paid d
 
 You only do this once. Installing with Homebrew skips this step.
 
-Apple notarization, which would remove the warning, costs $99 a year. Veylit is raising $300 for three years of notarized releases: https://selar.com/showlove/veylit?currency=USD
+Apple notarization, which would remove the warning, costs $99 a year. Veylit is raising $300 for three years of notarized releases: https://www.tryveylit.com/support
 
 Source: https://www.tryveylit.com/ (hero, support section and FAQ) and https://www.tryveylit.com/llms.txt

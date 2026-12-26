@@ -11,7 +11,7 @@ Music, focus, files, your day, and AirDrop-style sending to Windows PCs and Andr
   <a href="https://tryveylit.com"><b>tryveylit.com</b></a> ·
   <a href="https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg"><b>Download for Mac</b></a> ·
   <a href="#install">Homebrew</a> ·
-  <a href="https://selar.com/showlove/veylit?currency=USD">Support</a> ·
+  <a href="https://www.tryveylit.com/support">Support</a> ·
   <a href="https://github.com/code-savan/veylit/releases/download/v2.2.0/Veylit-Product-Film.mp4">Watch the film in full quality</a>
 </p>
 
@@ -52,7 +52,7 @@ developer programme, so macOS asks you to confirm it once:
 
 > **Help remove this step.** Notarization through Apple costs $99 a year. The goal is **$300**:
 > three years of notarized releases, so Veylit opens for everyone without the warning. $99 already
-> covers the first year. [Support Veylit](https://selar.com/showlove/veylit?currency=USD)
+> covers the first year. [Support Veylit](https://www.tryveylit.com/support)
 
 **Updates are automatic.** Veylit checks GitHub once a day, downloads a new version, verifies it
 against the project's Ed25519 update key and installs it the next time it restarts. You can
