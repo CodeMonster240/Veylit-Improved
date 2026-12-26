@@ -428,7 +428,7 @@ final class CalendarEngine {
     private var requestSerial = 0
     /// Add Account only opens Internet Accounts. Keep the follow-up until Connect, deny, or a grant.
     private var awaitingAccountReturn = false
-    private let accountHint = "Adding an account happens in System Settings. If yours is already listed with Calendars on, use Connect Calendar above."
+    private let accountHint = "Adding an account happens in System Settings. If yours is already listed with Calendars on, use Connect Calendar."
     private let permissionOff = "Calendar access is off. You can turn it on in System Settings."
 
     func start() {
