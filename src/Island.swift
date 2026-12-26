@@ -112,11 +112,13 @@ final class IslandController {
         panel.onEscape = { [weak self] in self?.collapse() }
 
         layout()
-        panel.orderFrontRegardless()
+        if !LockCards.isLocked { panel.orderFrontRegardless() }
         installMonitors()
         installObservers()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { IslandController.shared?.scheduleFullscreenCheck() }
         LivingLight.shared.prepare()
+        // An update can reopen Veylit while the Mac is locked.
+        if LockCards.isLocked { setLocked(true) }
     }
 
     // MARK: geometry

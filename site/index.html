@@ -41,7 +41,7 @@
   "description": "Veylit is a free, open-source Dynamic Island for the Mac. It turns the notch at the top of your screen into a live island that shows what's playing, your next meeting, AirPods battery, your clipboard history, a focus timer and files, and it can send files to Windows PCs and Android phones with Drop. It is native Swift and uses almost no CPU at rest.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS 14 or later",
-  "softwareVersion": "2.5.0",
+  "softwareVersion": "2.5.1",
   "url": "https://www.tryveylit.com/",
   "downloadUrl": "https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg",
   "installUrl": "https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg",
@@ -166,6 +166,14 @@
    },
    {
     "@type": "Question",
+    "name": "Why is my Veylit still on an older version?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Versions 2.2 to 2.5 downloaded updates but never installed them. Download Veylit once more from this page, drag it to Applications and choose Replace. Your settings stay. From 2.5.1 on, Veylit updates itself while you're away from your Mac. With Homebrew: brew upgrade --cask --greedy code-savan/tap/veylit."
+    }
+   },
+   {
+    "@type": "Question",
     "name": "How do I install it from the terminal?",
     "acceptedAnswer": {
      "@type": "Answer",
@@ -220,7 +228,7 @@
 <nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="/media/icon-256.png" alt="">Veylit</a>
-    <button class="ver" type="button" data-show="" aria-haspopup="dialog" aria-label="See what's in this version">v<span data-v="version">2.5</span></button>
+    <button class="ver" type="button" data-show="" aria-haspopup="dialog" aria-label="See what's in this version">v<span data-v="version">2.5.1</span></button>
     <div class="navlinks">
       <a class="link sect" href="#features">Features</a>
       <a class="link sect" href="#faq">FAQ</a>
@@ -278,7 +286,7 @@
 
     <div class="drop reveal" id="drop">
       <div style="position:relative">
-        <div class="kicker">New in <span data-v="version">2.5</span> · Android</div>
+        <div class="kicker">New in 2.5 · Android</div>
         <h2>Send files to Windows <em>and</em> Android</h2>
         <p class="sub">Drag a file onto the notch and pick where it goes. On a PC, Windows asks and you click Save. On a phone, scan the code with the camera. Veylit uses the sharing they already have built in, so neither one needs an app.</p>
         <ul>
@@ -372,6 +380,10 @@
       <details>
         <summary>Which Macs does it work on?</summary>
         <p>Any Mac on macOS 14 Sonoma or later, Apple silicon or Intel. With a notch, it wraps around the camera; without one, it draws a matching island at the top of the screen.</p>
+      </details>
+      <details>
+        <summary>Why is my Veylit still on an older version?</summary>
+        <p>Versions 2.2 to 2.5 downloaded updates but never installed them. Download Veylit once more from this page, drag it to Applications and choose <b>Replace</b>. Your settings stay. From 2.5.1 on, Veylit updates itself while you're away from your Mac. With Homebrew: <code>brew upgrade --cask --greedy code-savan/tap/veylit</code>.</p>
       </details>
       <details>
         <summary>How do I install it from the terminal?</summary>

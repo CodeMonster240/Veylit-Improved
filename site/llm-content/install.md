@@ -6,7 +6,7 @@ Veylit installs from a DMG download or with Homebrew, on macOS 14 Sonoma or late
 
 - DMG: https://github.com/code-savan/veylit/releases/latest/download/Veylit.dmg
 - Homebrew: `brew install --cask code-savan/tap/veylit`
-- After installing, Veylit updates itself.
+- After installing, Veylit updates itself. Versions 2.2 to 2.5 could not: if you have one of those, download the latest DMG once by hand.
 
 ## First launch: the "Open Anyway" step
 

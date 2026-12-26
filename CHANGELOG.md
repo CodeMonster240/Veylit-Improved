@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.1
+
+**If you're on 2.5 or older, download this one by hand once.** Those versions can't install updates.
+
+**Fixed**
+- Updates downloaded but never installed. Veylit now updates itself while you're away from your Mac,
+  or when you quit it. It waits if a timer, a file transfer or a note is open.
+- An update that's already downloaded is kept after a restart, and checked again before it installs.
+- If an update can't be installed, the version you have stays in place.
+
+**Changed**
+- Support Veylit now opens tryveylit.com/support. The old payment page was blocked for some people.
+
 ## 2.5.0
 
 **New**

@@ -4,13 +4,14 @@
 // Then run `python3 scripts/site-seo.py`. It copies the version and size into the parts
 // search engines read, rebuilds the sitemap, and stops if the app says a different version.
 window.VEYLIT = {
-  version: "2.5",
+  version: "2.5.1",
   size: "6 MB",
   notes: "https://github.com/code-savan/veylit/releases/latest",
 
   // The line that scrolls across the top. *Stars* make italics.
   // `show` opens that feature in the card.
   news: [
+    { emoji: "🔧", text: "On 2.5 or older? Updates got stuck. *Download 2.5.1 once* and the rest arrive by themselves" },
     { emoji: "📱", text: "New: your notch sends files to *Android*. Scan the code, and they're on the phone", show: "send" },
     { emoji: "🤫", text: "Did you know? Share your screen in Zoom and your notes *hide themselves*", show: "privacy" },
     { emoji: "↩️", text: "Quit the wrong app? Press ⌃⌥Z. *That never happened*", show: "undo" },
