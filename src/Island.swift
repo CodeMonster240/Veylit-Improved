@@ -20,6 +20,9 @@ extension NSWindow {
 }
 
 final class IslandPanel: NSPanel {
+    /// It belongs to no desktop, so it's on all of them. See StillSpace.swift.
+    var still = false
+    var here: Bool { still || isOnActiveSpace }
     var onEscape: (() -> Void)?
     private var yielding = false
     override var canBecomeKey: Bool { !yielding }
@@ -112,7 +115,7 @@ final class IslandController {
         panel.onEscape = { [weak self] in self?.collapse() }
 
         layout()
-        if !LockCards.isLocked { panel.orderFrontRegardless() }
+        if !LockCards.isLocked { panel.orderFrontRegardless(); keepStill() }
         installMonitors()
         installObservers()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { IslandController.shared?.scheduleFullscreenCheck() }
@@ -166,7 +169,7 @@ final class IslandController {
     var lightPill: CGRect { rect(model.targetSize).insetBy(dx: model.flare, dy: 0) }   // the straight sides, without the flared top
     var fullscreenForLight: Bool { fullscreen }
     /// Nobody can see the island right now.
-    var quietForPet: Bool { locked || hiddenForFullscreen || !panel.isOnActiveSpace }
+    var quietForPet: Bool { locked || hiddenForFullscreen || !panel.here }
     var quietForLight: Bool { fullscreen || locked || CGDisplayIsAsleep(Self.displayID(screen)) != 0 }
 
     // MARK: windows dragged to the notch
@@ -285,7 +288,7 @@ final class IslandController {
         if pinned { model.pinned = true }
         panel.ignoresMouseEvents = false
         setFullscreenHidden(false)
-        if !panel.isOnActiveSpace { revealOverFullscreen() }
+        if still == nil, !panel.isOnActiveSpace { revealOverFullscreen() }
     }
 
     func open(_ tab: IslandTab, pinned: Bool = true) {
@@ -379,7 +382,7 @@ final class IslandController {
     private func setLocked(_ value: Bool) {
         locked = value
         if value { collapse(); panel.orderOut(nil); LivingLight.shared.cover() }
-        else { layout(); LivingLight.shared.uncover(); panel.orderFrontRegardless() }
+        else { layout(); LivingLight.shared.uncover(); panel.orderFrontRegardless(); keepStill() }
         LockCards.shared.reconcile()
     }
 
@@ -407,6 +410,7 @@ final class IslandController {
     /// Reads the on-screen window list (about a millisecond).
     private func checkFullscreen() {
         guard !locked else { return }
+        keepStill()
         guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return }
         let primaryTop = NSScreen.screens.first?.frame.maxY ?? screen.frame.maxY
         let bounds = CGRect(x: screen.frame.minX, y: primaryTop - screen.frame.maxY, width: screen.frame.width, height: screen.frame.height)
@@ -445,6 +449,7 @@ final class IslandController {
     private func setFullscreenHidden(_ hide: Bool) {
         guard hide != hiddenForFullscreen else { return }
         hiddenForFullscreen = hide
+        if still != nil { return fade(to: hide ? 0 : 1) }   // over every desktop, so fading is all it takes
         if !spansFullscreen && !panel.isOnActiveSpace {
             // A full-screen Space the island isn't part of: nothing to hide, and it only comes when asked for.
             if !hide && fullscreen { revealOverFullscreen() }
@@ -468,6 +473,15 @@ final class IslandController {
         }, completionHandler: { MainActor.assumeIsolated { done() } })
     }
 
+    private var still: StillSpace?   // nil: macOS didn't allow it, so the island rides on the desktops as before
+    private var triedStill = false
+    private func keepStill() {
+        if !triedStill, panel.isVisible {
+            triedStill = true
+            if let space = StillSpace(), space.hold(panel) { still = space }
+        }
+        panel.still = still?.hold(panel) ?? false
+    }
     private var spansFullscreen = false
     private static func behavior(_ spans: Bool) -> NSWindow.CollectionBehavior {
         [.canJoinAllSpaces, .stationary, .ignoresCycle, spans ? .fullScreenAuxiliary : .fullScreenNone]
@@ -475,7 +489,7 @@ final class IslandController {
     /// macOS ignores a direct switch between the two. Going by way of a single Space, for a moment, works
     /// without taking the window off screen. Call it while the island can't be seen.
     private func setSpansFullscreen(_ on: Bool) {
-        guard on != spansFullscreen else { return }
+        guard still == nil, on != spansFullscreen else { return }   // changing this would put it back on the desktops
         spansFullscreen = on
         panel.collectionBehavior = on ? [.moveToActiveSpace, .fullScreenAuxiliary] : [.fullScreenNone]
         if on && !locked { panel.orderFrontRegardless() }
@@ -495,7 +509,7 @@ final class IslandController {
 
     // MARK: debug snapshots (developer builds: `defaults write app.veylit.mac debugURLs -bool YES`)
 
-    var debugState: String { "fullscreen=\(fullscreen) hidden=\(hiddenForFullscreen) spans=\(spansFullscreen) here=\(panel.isOnActiveSpace) alpha=\(panel.alphaValue) inside=\(inside) playing=\(MediaModel.shared.playing) elapsed=\(String(format: "%.1f", MediaModel.shared.elapsed()))" }
+    var debugState: String { "still=\(still?.holds(panel) ?? false) fullscreen=\(fullscreen) hidden=\(hiddenForFullscreen) spans=\(spansFullscreen) here=\(panel.isOnActiveSpace) alpha=\(panel.alphaValue) inside=\(inside) playing=\(MediaModel.shared.playing) elapsed=\(String(format: "%.1f", MediaModel.shared.elapsed()))" }
 
     /// The very first open has to load fonts, symbols and controls, which showed as a hitch.
     /// Laying the open island out once, and closing it again before anything reaches the screen, gets that done early.

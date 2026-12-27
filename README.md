@@ -150,6 +150,7 @@ their frames with `veylit://tourframes` (see `src/TourFrame.swift`), and ffmpeg 
 | `src/Design.swift` | Motion springs, colours, the island shape, buttons, slider, waveform |
 | `src/Models.swift` | Island, media, system and calendar models; island sizing |
 | `src/Island.swift` | The island window, positioning, hover, gestures, full-screen handling |
+| `src/StillSpace.swift` | Keeps the island still while desktops slide past |
 | `src/IslandViews.swift` | Compact, peek and expanded views, header and tabs |
 | `src/Pets.swift`, `PetArt.swift` | The notch pets: how each one behaves, and how it's drawn |
 | `src/Cards.swift` | Now Playing, Today, Focus and Shelf cards |
