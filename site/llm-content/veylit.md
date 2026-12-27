@@ -29,6 +29,7 @@ Veylit is a free, open-source Dynamic Island for the Mac. It turns the notch at 
 - Lock screen: a glass music player under the clock, tinted by the album artwork.
 - Focus: timed sessions with a progress ring in the menu bar.
 - Shelf: drop files on the island to keep them handy without moving the originals.
+- Pets (off by default): a cat, dog, wolf, parrot, bunny or penguin that lives in the notch, each with its own behaviour.
 - HUDs: volume, brightness and charging shown in the island.
 - Styles: Notch (black, flush), Liquid Glass, and Floating.
 
