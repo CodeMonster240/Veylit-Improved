@@ -642,14 +642,102 @@ private struct PetOption: View {
 
 private struct PetPreview: NSViewRepresentable {
     let kind: PetKind
+    var scale = 1.35
     func makeNSView(context: Context) -> PetCanvas {
         let a = PetActor(kind); a.lively = true
-        let view = PetCanvas(a)
-        view.layoutWorld = { (.init(width: $0.width / 1.35), 1.35) }
+        let view = PetCanvas(a), scale = scale
+        view.layoutWorld = { (.init(width: $0.width / scale), scale) }
         view.layer?.masksToBounds = true
         view.still = context.environment.accessibilityReduceMotion
         return view
     }
     func updateNSView(_ view: PetCanvas, context: Context) { view.still = context.environment.accessibilityReduceMotion }
     static func dismantleNSView(_ view: PetCanvas, coordinator: ()) { view.stop() }
+}
+
+// MARK: - The welcome card
+
+/// The notch up close, with the chosen pet living in it. Until one is chosen, they take turns.
+struct PetTourStage: View {
+    let chosen: PetKind?
+    @State private var turn = 0
+    private var shown: PetKind { chosen ?? PetKind.allCases[turn % PetKind.allCases.count] }
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                TourWallpaper()
+                IslandShape(flare: 12, radius: 34).fill(.black).frame(width: 372, height: 142)
+                    .shadow(color: .black.opacity(0.35), radius: 14, y: 5)
+                PetPreview(kind: shown, scale: 3.6).frame(width: 316, height: 136)
+                    .id(shown).transition(.opacity)
+            }
+            .frame(width: TourFrame.screen.width, height: TourFrame.screen.height).clipped()
+            Text("\(shown.title). \(shown.detail)")
+                .font(.system(size: 12.5, weight: .semibold)).lineLimit(1).contentTransition(.opacity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(width: TourFrame.size.width, height: TourFrame.size.height)
+        .background(Color(white: 0.09))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)))
+        .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
+        .animation(Motion.pick(Motion.snappy), value: shown)
+        .task(id: chosen) {
+            guard chosen == nil, !Motion.reduceMotion else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(7)) } catch { return }
+                turn += 1
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(shown.title). \(shown.detail)")
+    }
+}
+
+/// No pet, or one of the six. It moves in as soon as it's picked.
+struct PetTourPicker: View {
+    @Binding var chosen: PetKind?
+    var body: some View {
+        HStack(spacing: 7) {
+            tile(nil)
+            ForEach(PetKind.allCases) { tile($0) }
+        }
+        .frame(width: TourFrame.size.width)
+    }
+    private func tile(_ kind: PetKind?) -> some View {
+        let on = chosen == kind
+        return Button {
+            guard !on else { return }
+            withAnimation(Motion.pick(Motion.snappy)) { chosen = kind }
+            withAnimation(Motion.pick(Motion.morph)) { PetStage.shared.choose(kind) }
+        } label: {
+            VStack(spacing: 5) {
+                Group {
+                    if let kind { PetPortrait(kind: kind) }
+                    else { Image(systemName: "nosign").font(.system(size: 17, weight: .medium)).foregroundStyle(.white.opacity(0.55)) }
+                }
+                .frame(maxWidth: .infinity).frame(height: 46)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.black))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(on ? Color.accentColor : .white.opacity(0.12), lineWidth: on ? 2.5 : 1))
+                Text(kind?.title ?? "No pet").font(.system(size: 11, weight: on ? .semibold : .regular)).foregroundStyle(on ? .primary : .secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind.map { "\($0.title). \($0.detail)" } ?? "No pet").accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// A pet standing still.
+private struct PetPortrait: View {
+    let kind: PetKind
+    var body: some View {
+        Canvas { context, size in
+            context.withCGContext { c in
+                c.translateBy(x: size.width / 2, y: size.height - 8); c.scaleBy(x: 1.45, y: -1.45)
+                PetArt.draw(kind, PetPose(), in: c)
+            }
+        }
+    }
 }
