@@ -166,6 +166,7 @@ their frames with `veylit://tourframes` (see `src/TourFrame.swift`), and ffmpeg 
 | `src/Engines.swift` | Now-playing stream, volume/brightness/battery, calendar |
 | `src/LockCards.swift` | Lock-screen widget |
 | `src/Live.swift` | Alerts, alarms, live activities and notification mirroring |
+| `src/Banners.swift` | Tells real notifications apart from desktop widgets, and announces each one once |
 | `src/Activities.swift` | Focus, note and shelf model; App Intents |
 | `src/DropWire.swift` | Drop: MS-CDP framing, Bond/ValueSet, session crypto, device certificate |
 | `src/DropNearShare.swift` | Drop: network discovery, TCP link, CDP session, Nearby sharing sender |

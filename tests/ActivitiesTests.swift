@@ -168,6 +168,27 @@ func runTests() {
     check((opens({ CGPoint(x: 700 + $0 * 40, y: 900) }, for: 1) ?? 9) < 0.18, "a throw to the top edge opens it right away")
     check((opens({ _ in CGPoint(x: 700, y: 885) }, for: 1, peeking: true) ?? 9) < 0.2, "a peek opens sooner")
 
+    // Other people's devices can be kept off the send list
+    let drop = DropModel.shared
+    drop.addDebugDevice(name: "MY-PC", host: "127.0.0.1", port: 9, type: 9); drop.addDebugDevice(name: "NEXT-DOOR", host: "127.0.0.1", port: 9, type: 9)
+    check(Set(drop.offered.map(\.name)) == ["MY-PC", "NEXT-DOOR"], "devices nearby are offered")
+    if let theirs = drop.devices.first(where: { $0.name == "NEXT-DOOR" }) {
+        drop.hide(theirs)
+        check(drop.offered.map(\.name) == ["MY-PC"], "a hidden device isn't")
+        drop.addDebugDevice(name: "NEXT-DOOR", host: "127.0.0.1", port: 10, type: 9)
+        check(drop.offered.map(\.name) == ["MY-PC"] && P.defaults.dictionary(forKey: "dropHidden")?.count == 1, "it stays hidden when it's seen again, and next time")
+        drop.unhide(theirs.memoryKey); check(drop.offered.count == 2, "and can come back")
+    } else { check(false, "the test device is listed") }
+    drop.knownOnly = true; check(drop.offered.isEmpty, "only devices sent to before, if you like"); drop.knownOnly = false
+    drop.devices = []
+
+    // A narrower resting island
+    for scale in [0.0, 0.5, 1.0] {
+        island.restingWidthScale = scale
+        check(island.targetSize.width >= island.geometry.notchWidth || !island.geometry.hasNotch, "never narrower than the notch")
+    }
+    island.restingWidthScale = 1
+
     // Live activities
     let live2 = LiveCenter.shared
     live2.upsertActivity(LiveActivity(id: "t", app: "Uber", symbol: "car.fill", title: "Driver arriving", detail: "Toyota · 4 min away", progress: nil, source: .shortcut), announce: false)
