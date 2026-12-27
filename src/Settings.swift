@@ -193,6 +193,8 @@ private struct IslandPane: View {
     @AppStorage("gestures") private var gestures = true
     @AppStorage("livingLight") private var light = true
     @AppStorage("livingLightPower") private var lightPower = true
+    @AppStorage("livingLightLocked") private var lightLocked = true
+    @AppStorage("livingLightDark") private var lightDark = false
     @AppStorage("livingLightWake") private var lightWake = true
     @AppStorage("livingLightMoments") private var lightMoments = true
     @AppStorage("idleMeeting") private var meeting = true
@@ -270,6 +272,10 @@ private struct IslandPane: View {
                     .onChange(of: light) { _, on in if on { LivingLight.shared.prepare() } else { LivingLight.shared.finish() } }
                 if light {
                     Toggle("Plugging in and unplugging", isOn: $lightPower)
+                    if lightPower {
+                        Toggle("Charging on the lock screen", isOn: $lightLocked)
+                        if lightLocked { Toggle("Light up a dark screen to show it, then turn it off again", isOn: $lightDark) }
+                    }
                     Toggle("Waking and unlocking", isOn: $lightWake)
                     if lightWake {
                         Picker("Wake animation", selection: $wakeStyle) {
