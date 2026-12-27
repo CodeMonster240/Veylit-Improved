@@ -31,7 +31,7 @@ struct ClipsCard: View {
                     }
                     .frame(height: Self.row * 3 + 8)
                     HStack {
-                        Text("Click to paste. ⌥-click adds the source.").font(.system(size: 11)).foregroundStyle(Ink.secondary).lineLimit(1)
+                        Text(P.clipSources ? "Click to paste. ⌥-click adds the source." : "Click to paste.").font(.system(size: 11)).foregroundStyle(Ink.secondary).lineLimit(1)
                         Spacer(minLength: Space.s)
                         Button { IslandController.shared?.collapse(); ClipboardController.shared.show() } label: {
                             HStack(spacing: 6) { Text("Search All"); Text("⌃⌥V").fontWeight(.medium).foregroundStyle(Ink.secondary) }
