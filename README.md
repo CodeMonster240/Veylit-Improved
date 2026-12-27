@@ -87,6 +87,8 @@ those, download the latest version once by hand.
 - **Peeks.** A new song or a meeting reminder briefly grows out of the island, then tucks itself away.
 - **Hover to open, click to keep it open,** Esc or click away to close. It opens on whatever matters
   right now: the meeting about to start, the ride arriving, the song playing.
+- **Pets.** Pick a cat, dog, wolf, parrot, bunny or penguin in Settings, Island. Each one crosses the notch
+  in its own way, keeps its own habits, and curls up when you're away. Off until you choose one.
 - **Shortcuts:** ⌃⌥Space island · ⌃⌥V clipboard · ⌃⌥Z undo · ⌃⌥N note · ⌃⌥P privacy mode. The ? in the island lists them all, with the gestures.
 - **Privacy mode** hides titles, notes and alerts with one shortcut, for screen sharing.
 
@@ -147,6 +149,7 @@ their frames with `veylit://tourframes` (see `src/TourFrame.swift`), and ffmpeg 
 | `src/Models.swift` | Island, media, system and calendar models; island sizing |
 | `src/Island.swift` | The island window, positioning, hover, gestures, full-screen handling |
 | `src/IslandViews.swift` | Compact, peek and expanded views, header and tabs |
+| `src/Pets.swift`, `PetArt.swift` | The notch pets: how each one behaves, and how it's drawn |
 | `src/Cards.swift` | Now Playing, Today, Focus and Shelf cards |
 | `src/Devices.swift` | AirPods and Bluetooth devices, battery rings, Devices card |
 | `src/Clipboard.swift`, `ClipboardBoard.swift` | Clipboard history, its window and keyboard handling |

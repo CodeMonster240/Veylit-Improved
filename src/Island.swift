@@ -147,6 +147,7 @@ final class IslandController {
             // visibleFrame excludes the menu bar only when it is showing; fall back to the system thickness.
             g.barHeight = (measured >= 20 && measured <= 44) ? measured : max(22, NSStatusBar.system.thickness)
             centerX = screen.frame.midX
+            if DebugFlags.notch { g.hasNotch = true; g.notchWidth = 185; g.barHeight = 32 }
         }
         if model.geometry != g { model.geometry = g }
         panel.setFrame(NSRect(x: (centerX - canvas.width / 2).rounded(), y: screen.frame.maxY - canvas.height, width: canvas.width, height: canvas.height), display: true)
@@ -154,15 +155,18 @@ final class IslandController {
 
     /// The island's rect in screen coordinates (using its target size, so hit
     /// testing responds immediately rather than waiting for the animation).
-    private var pillRect: CGRect {
-        let size = model.targetSize, top = model.topInset
+    private var pillRect: CGRect { rect(model.touchSize) }
+    private func rect(_ size: CGSize) -> CGRect {
+        let top = model.topInset
         return CGRect(x: centerX - size.width / 2, y: screen.frame.maxY - top - size.height, width: size.width, height: size.height)
     }
 
     // What the living light needs to know.
     var lightScreen: NSScreen { screen }
-    var lightPill: CGRect { pillRect.insetBy(dx: model.flare, dy: 0) }   // the straight sides, without the flared top
+    var lightPill: CGRect { rect(model.targetSize).insetBy(dx: model.flare, dy: 0) }   // the straight sides, without the flared top
     var fullscreenForLight: Bool { fullscreen }
+    /// Nobody can see the island right now.
+    var quietForPet: Bool { locked || hiddenForFullscreen || !panel.isOnActiveSpace }
     var quietForLight: Bool { fullscreen || locked || CGDisplayIsAsleep(Self.displayID(screen)) != 0 }
 
     // MARK: windows dragged to the notch
@@ -185,7 +189,7 @@ final class IslandController {
     }
 
     private func localPillRect() -> CGRect {
-        let size = model.targetSize, top = model.topInset
+        let size = model.touchSize, top = model.topInset
         let x = (canvas.width - size.width) / 2
         let y = host.isFlipped ? top : canvas.height - top - size.height
         // Include the strip above a floating island so the pointer can travel up into it.
@@ -524,6 +528,25 @@ final class IslandController {
         out += "Clipboard search (\(clips.items.count) items): " + ms(15, { clips.query = clips.query == "the" ? "th" : "the" }, { for _ in 0..<3 { _ = clips.filtered } })
         clips.query = was
         return out
+    }
+
+    /// A folder of numbered pictures, 30 a second, of the top of the canvas.
+    func film(to folder: String, seconds: Double) {
+        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let area = NSRect(x: 190, y: host.isFlipped ? 0 : canvas.height - 70, width: 380, height: 70)
+        var n = 0, last = CACurrentMediaTime()
+        let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [host] t in
+            MainActor.assumeIsolated {
+                n += 1
+                let pet = PetStage.shared.canvas, now = CACurrentMediaTime()
+                if Double(n) > seconds * 30 { pet?.wake(); return t.invalidate() }
+                pet?.stop(); pet?.play(min(0.05, now - last)); last = now       // works with the screen off, too
+                guard let rep = host.bitmapImageRepForCachingDisplay(in: area) else { return }
+                host.cacheDisplay(in: area, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder + String(format: "/%04d.png", n)))
+            }
+        }
+        RunLoop.main.add(t, forMode: .common)
     }
 
     func snapshot(to path: String) {

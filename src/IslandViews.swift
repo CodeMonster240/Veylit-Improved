@@ -30,7 +30,15 @@ struct IslandView: View {
 
         ZStack(alignment: .top) {
             switch mode {
-            case .compact: CompactContent().transition(.materialize)
+            case .compact:
+                ZStack(alignment: .top) {
+                    CompactContent()
+                    if PetStage.shared.onStage {
+                        PetIsland(kind: PetStage.shared.kind).padding(.horizontal, model.flare)
+                            .frame(width: size.width, height: size.height).allowsHitTesting(false).transition(.opacity)
+                    }
+                }
+                .transition(.materialize)
             case .peek: PeekContent().transition(.materialize)
             case .expanded: ExpandedContent().transition(.materialize)
             }
@@ -102,7 +110,7 @@ struct CompactContent: View {
                 .padding(.trailing, 10).frame(width: wing)
         }
         .padding(.horizontal, model.flare)
-        .frame(height: model.targetSize.height)
+        .frame(height: model.restHeight)
         .foregroundStyle(Ink.primary)
         .background {
             if kind == .hud, model.hud == .battery, model.hudCharging, P.livingLightPower {

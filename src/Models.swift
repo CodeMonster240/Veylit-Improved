@@ -190,7 +190,7 @@ final class IslandModel {
 
     func wing(for kind: CompactKind) -> CGFloat {
         switch kind {
-        case .idle: return 0
+        case .idle: return PetStage.shared.needsWings ? PetStage.wing : 0
         case .privacy: return geometry.hasNotch ? 30 : 0
         case .media, .shelf: return 36
         case .meeting: return 52
@@ -229,13 +229,21 @@ final class IslandModel {
     /// From the top of the open island to the bottom of its header.
     var expandedTop: CGFloat { style == .floating ? 44 : (headerInBar ? max(geometry.barHeight, 36) : geometry.barHeight + 36) }
 
+    /// How tall the closed island is when no pet is walking under it.
+    var restHeight: CGFloat { style == .floating ? geometry.barHeight - 6 : geometry.barHeight }
+
+    /// The part that answers the pointer. A walking pet never gets in the way of what's below it.
+    var touchSize: CGSize {
+        let size = targetSize
+        return displayMode == .compact ? CGSize(width: size.width, height: restHeight) : size
+    }
+
     var targetSize: CGSize {
         let g = geometry, f = flare
         switch displayMode {
         case .compact:
             let w = g.baseWidth + wing(for: compactKind) * 2
-            let h = style == .floating ? g.barHeight - 6 : g.barHeight
-            return CGSize(width: w + f * 2, height: h)
+            return CGSize(width: w + f * 2, height: restHeight + PetStage.shared.floor)
         case .peek:
             let top = style == .floating ? 0 : g.barHeight
             return CGSize(width: (compact ? max(g.baseWidth + 120, 320) : max(g.baseWidth + 160, 372)) + f * 2, height: top + 60)

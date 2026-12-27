@@ -96,7 +96,7 @@ struct IslandShape: Shape {
 // MARK: - Surfaces
 
 /// Developer snapshots can't capture live glass, so they can ask for solid surfaces.
-enum DebugFlags { nonisolated(unsafe) static var solidGlass = false }
+enum DebugFlags { nonisolated(unsafe) static var solidGlass = false, notch = false, awake = false }
 
 /// Smoky black glass: you can sense what's behind it, but it reads as black,
 /// never tinted by the wallpaper. A faint diagonal sheen and a bright rim make

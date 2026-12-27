@@ -224,6 +224,7 @@ private struct IslandPane: View {
                         IslandController.shared?.open(IslandModel.shared.tab, pinned: false)
                     }
             }
+            PetSection()
             Section("Behaviour") {
                 Toggle("Open when the pointer rests on it", isOn: $hover)
                 Toggle("Peek when a new song starts", isOn: $peek)
