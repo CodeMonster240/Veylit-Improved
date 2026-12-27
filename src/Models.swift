@@ -150,6 +150,17 @@ final class IslandModel {
             if peek == .track && !showsTrackInIsland { clearPeek() }
         }
     }
+    // Independent width control for the resting island, not the expanded card.
+    var restingWidthScale = P.double("restingWidthScale", 1.0)
+    var restingScale: CGFloat { CGFloat(max(0, min(1, restingWidthScale))) }
+    var restingBaseWidth: CGFloat {
+        geometry.hasNotch ? geometry.baseWidth : max(PetStage.shared.kind == nil ? 36 : 96, 36 + 144 * restingScale)   // a pet needs room to turn
+    }
+    func restingWing(for kind: CompactKind) -> CGFloat {
+        let natural = wing(for: kind)
+        return natural == 0 ? 0 : min(natural, max(28, natural * restingScale))
+    }
+    var restingPadding: CGFloat { 4 + 6 * restingScale }
     /// Space either side of what's in the open island.
     var cardInset: CGFloat { compact ? 14 : 20 }
     /// The Spaces tab makes the tab bar one icon longer.
@@ -251,7 +262,7 @@ final class IslandModel {
         let g = geometry, f = flare
         switch displayMode {
         case .compact:
-            let w = g.baseWidth + wing(for: compactKind) * 2
+            let w = restingBaseWidth + restingWing(for: compactKind) * 2
             return CGSize(width: w + f * 2, height: restHeight + PetStage.shared.floor)
         case .peek:
             let top = style == .floating ? 0 : g.barHeight

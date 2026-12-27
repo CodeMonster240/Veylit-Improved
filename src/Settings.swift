@@ -203,6 +203,7 @@ private struct IslandPane: View {
     @AppStorage("wakeStyle") private var wakeStyle = WakeStyle.silk.rawValue
     @State private var style = P.style
     @AppStorage("compactIsland") private var compact = false
+    @AppStorage("restingWidthScale") private var restingWidthScale = 1.0
     var body: some View {
         Form {
             Section("Style") {
@@ -223,6 +224,22 @@ private struct IslandPane: View {
                         withAnimation(Motion.pick(Motion.morph)) { IslandModel.shared.compact = on }
                         IslandController.shared?.open(IslandModel.shared.tab, pinned: false)
                     }
+            }
+            Section("When it's closed") {
+                LabeledContent("Width") {
+                    HStack {
+                        Slider(value: $restingWidthScale, in: 0...1, step: 0.05)
+                            .frame(width: 160)
+                        Text("\(Int(restingWidthScale * 100))%").monospacedDigit()
+                    }
+                }
+                .onChange(of: restingWidthScale) { _, value in
+                    withAnimation(Motion.pick(Motion.morph)) {
+                        IslandModel.shared.restingWidthScale = value
+                    }
+                }
+                Text("Narrower settings may cut short what it shows beside the notch. The notch itself can't get smaller, and the open island stays the same.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             PetSection()
             Section("Behaviour") {

@@ -521,8 +521,8 @@ final class PetStage {
     }
 
     func world(_ size: CGSize) -> (PetActor.World, scale: Double) {
-        let g = IslandModel.shared.geometry, room = IslandModel.shared.restHeight
-        let middle = (size.width - g.baseWidth) / 2
+        let m = IslandModel.shared, room = m.restHeight
+        let middle = (size.width - m.restingBaseWidth) / 2
         let scale = min(1, Double(room - 3) / 19.5)
         let gap = !visiting && needsWings && middle > 10 ? (Double(middle) / scale)...(Double(size.width - middle) / scale) : nil
         return (.init(width: size.width / scale, gap: gap, walks: walks, low: !visiting && Double(room) / scale < 27), scale)
