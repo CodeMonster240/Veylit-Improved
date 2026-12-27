@@ -77,7 +77,7 @@ final class IslandController {
     private var monitors: [Any] = []
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var pollTimer: Timer?
-    private var expandWork: DispatchWorkItem?
+    private var intent = HoverIntent()
     private var collapseWork: DispatchWorkItem?
     private var inside = false
     private var fullscreen = false
@@ -221,9 +221,8 @@ final class IslandController {
             let reveal = nowInside || model.mode == .expanded || (screen.frame.contains(p) && p.y >= screen.frame.maxY - 2)
             setFullscreenHidden(!reveal)
         }
-        guard nowInside != inside else { return }
-        inside = nowInside
-        pointerChanged()
+        if nowInside != inside { inside = nowInside; pointerChanged() }
+        if inside { considerOpening(p) }
     }
 
     private func pointerChanged() {
@@ -232,23 +231,22 @@ final class IslandController {
         if inside {
             collapseWork?.cancel()
             startPolling()
-            if P.hoverExpand && model.mode != .expanded && Date() > suppressHoverUntil {
-                let work = DispatchWorkItem { [weak self] in
-                    guard let self, self.inside else { return }
-                    self.expand(pinned: false)
-                }
-                expandWork?.cancel(); expandWork = work
-                DispatchQueue.main.asyncAfter(deadline: .now() + (model.displayMode == .peek ? 0.05 : 0.1), execute: work)
-            }
+            intent = HoverIntent()
         } else {
             stopPolling()
-            expandWork?.cancel()
             if model.mode == .expanded && !model.pinned && !model.dropTargeted {
                 let work = DispatchWorkItem { [weak self] in self?.collapse() }
                 collapseWork?.cancel(); collapseWork = work
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.32, execute: work)
             }
         }
+    }
+
+    /// Opens for a pointer that has come to rest, not for one on its way to a tab or a menu.
+    private func considerOpening(_ p: CGPoint) {
+        guard P.hoverExpand, model.mode != .expanded, Date() > suppressHoverUntil, NSEvent.pressedMouseButtons == 0 else { return }
+        let pill = pillRect
+        if intent.wants(p, across: pill.minX...pill.maxX, top: screen.frame.maxY, peeking: model.displayMode == .peek, now: ProcessInfo.processInfo.systemUptime) { expand(pinned: false) }
     }
 
     /// While the pointer is over the island our window receives the events, so
@@ -271,7 +269,7 @@ final class IslandController {
 
     func expand(pinned: Bool) {
         guard !locked else { return }
-        expandWork?.cancel(); collapseWork?.cancel()
+        collapseWork?.cancel()
         if model.mode != .expanded {
             // Open on whatever matters right now, unless the person just picked a tab.
             if !model.userChoseTab {
@@ -308,7 +306,7 @@ final class IslandController {
     }
 
     func collapse() {
-        expandWork?.cancel(); collapseWork?.cancel()
+        collapseWork?.cancel()
         guard model.mode == .expanded else { return }
         let wasKey = panel.isKeyWindow
         withAnimation(Motion.pick(Motion.shrink)) {
@@ -554,5 +552,20 @@ final class IslandController {
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+    }
+}
+
+/// Works out whether a pointer over the closed island means to open it.
+struct HoverIntent {
+    private var at: CGPoint?, since = 0.0
+
+    /// The very top edge is a place you throw the pointer to, so it opens fast. Lower down, where tabs and
+    /// menus sit just behind, it has to stop first. The few points of slack at the sides never open it.
+    mutating func wants(_ p: CGPoint, across: ClosedRange<CGFloat>, top: CGFloat, peeking: Bool, now: Double) -> Bool {
+        guard across.contains(p.x) else { at = nil; return false }
+        guard let last = at else { at = p; since = now; return false }
+        let thrown = p.y >= top - 2
+        if hypot(p.x - last.x, p.y - last.y) > (thrown ? 24 : 3) { at = p; since = now; return false }
+        return now - since >= (thrown ? 0.1 : peeking ? 0.12 : 0.26)
     }
 }

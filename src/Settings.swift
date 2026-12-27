@@ -226,7 +226,10 @@ private struct IslandPane: View {
             }
             PetSection()
             Section("Behaviour") {
-                Toggle("Open when the pointer rests on it", isOn: $hover)
+                Picker("Open it by", selection: $hover) {
+                    Text("Resting the pointer on it").tag(true)
+                    Text("Clicking it").tag(false)
+                }
                 Toggle("Peek when a new song starts", isOn: $peek)
                 Toggle("Two-finger swipes (skip songs, open, close)", isOn: $gestures)
                 Toggle("Show the next meeting when it's within half an hour", isOn: $meeting)
@@ -390,7 +393,16 @@ private struct TodayPane: View {
                 LabeledContent("macOS notifications") { Text(live.permission).foregroundStyle(.secondary).lineLimit(2) }
                 Button("Turn On Notifications…") { live.enableNotifications() }
                 Toggle("Show other apps' banners in the island", isOn: $mirror)
-                if mirror { Text(live.bridgeStatus).font(.caption).foregroundStyle(.secondary) }
+                if mirror {
+                    Text(live.bridgeStatus).font(.caption).foregroundStyle(.secondary)
+                    if !live.bannerApps.isEmpty {
+                        DisclosureGroup("Choose which apps") {
+                            ForEach(live.bannerApps, id: \.self) { app in
+                                Toggle(app, isOn: Binding(get: { !live.mutedApps.contains(app) }, set: { live.mute(app, !$0) }))
+                            }
+                        }
+                    }
+                }
                 Toggle("Allow Shortcuts to post alerts and activities", isOn: $local)
                 if local {
                     Text("veylit://notify?title=…&body=…   ·   veylit://activity?id=…&title=…&detail=…&progress=0.5").font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)

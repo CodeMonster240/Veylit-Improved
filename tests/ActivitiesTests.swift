@@ -97,6 +97,44 @@ func runTests() {
     island.setStyle(.notch)
     check(island.flare == 7 && island.topInset == 0, "notch style is flush and flared")
 
+    // Notifications in the island: real ones once each, and never a widget
+    struct Node: BannerNode {
+        var role = "AXGroup", subrole = "", identifier = "", label = "", value = "", children: [Node] = []
+        static func text(_ s: String) -> Node { Node(role: "AXStaticText", value: s) }
+    }
+    let weather = Node(role: "AXWindow", subrole: "AXUnknown", children: [Node(subrole: "AXHostingView", children: [
+        Node(identifier: "widget-local:com.apple.weather:com.apple.weather.widget", children: [.text("Lagos"), .text("28°")])])])
+    check(Banner.all(in: weather).isEmpty, "a weather widget on the desktop isn't a notification")
+    check(Banner.all(in: Node(role: "AXWindow", children: [.text("28°")])).isEmpty, "nor is any other text Notification Center draws")
+    func notice(_ id: String, _ app: String = "Mail") -> Node {
+        Node(role: "AXWindow", subrole: "AXSystemDialog", children: [Node(subrole: "AXHostingView", children: [Node(role: "AXScrollArea", children: [
+            Node(subrole: "AXNotificationCenterBanner", identifier: id, label: "\(app), Lunch?, Secret words", children: [.text("Lunch?"), .text("Notification")])])])])
+    }
+    let mail = Banner.all(in: notice("1"))
+    check(mail == [Banner(id: "1", app: "Mail", lines: ["Lunch?", "Notification"])], "a banner gives its app and only the words it shows")
+    var memory = BannerMemory()
+    check(memory.fresh(mail) == mail, "a new banner is announced")
+    check((0..<200).allSatisfy { _ in memory.fresh(mail).isEmpty }, "a banner that stays on screen is announced once")
+    _ = memory.fresh([]); check(memory.fresh(mail).isEmpty, "the same notification isn't announced again in Notification Center")
+    check(memory.fresh(Banner.all(in: notice("2"))).count == 1, "the next one is, even with the same words")
+    let nameless = [Banner(app: "Mail", lines: ["Hi"])]
+    check(memory.fresh(nameless).count == 1 && memory.fresh(nameless).isEmpty, "without an id, words on screen count once")
+    check(memory.fresh((10..<20).map { Banner(id: "\($0)", app: "Mail", lines: ["Old"]) }).isEmpty, "opening Notification Center isn't ten new alerts")
+    live.mute("Mail", true); check(live.mutedApps == ["Mail"] && P.defaults.stringArray(forKey: "mutedBannerApps") == ["Mail"], "an app can be kept quiet"); live.mute("Mail", false)
+
+    // Opening by pointer: resting opens it, passing by doesn't
+    func opens(_ path: (Double) -> CGPoint, for seconds: Double, peeking: Bool = false) -> Double? {
+        var i = HoverIntent(), t = 0.0
+        while t <= seconds { if i.wants(path(t), across: 600...800, top: 900, peeking: peeking, now: t) { return t }; t += 1.0 / 30 }
+        return nil
+    }
+    check(opens({ CGPoint(x: 600 + $0 * 300, y: 885) }, for: 0.66) == nil, "a pointer passing through doesn't open it")
+    check(opens({ CGPoint(x: 600 + $0 * 120, y: 880) }, for: 1.6) == nil, "not even a slow one")
+    check(opens({ _ in CGPoint(x: 598, y: 880) }, for: 3) == nil, "resting just beside it doesn't open it")
+    check((opens({ _ in CGPoint(x: 700, y: 885) }, for: 1) ?? 9) < 0.32, "resting on it does")
+    check((opens({ CGPoint(x: 700 + $0 * 40, y: 900) }, for: 1) ?? 9) < 0.18, "a throw to the top edge opens it right away")
+    check((opens({ _ in CGPoint(x: 700, y: 885) }, for: 1, peeking: true) ?? 9) < 0.2, "a peek opens sooner")
+
     // Live activities
     let live2 = LiveCenter.shared
     live2.upsertActivity(LiveActivity(id: "t", app: "Uber", symbol: "car.fill", title: "Driver arriving", detail: "Toyota · 4 min away", progress: nil, source: .shortcut), announce: false)
